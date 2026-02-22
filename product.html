@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexBuy - Products</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #151520;
+            --accent-primary: #f97316; /* Orange-600 */
+            --accent-cyan: #fb923c; /* Orange-400 */
+            --accent-glow: #fdba74; /* Orange-300 */
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Switched to solid dark background for product page */
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            cursor: auto;
+        }
+
+        /* ========== PRELOADER (Copied from index) ========== */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        .loader-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border: 4px solid var(--border-subtle);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .loader-container .ph-truck {
+            font-size: 3rem;
+            color: var(--accent-primary);
+            animation: jiggle 0.5s ease-in-out infinite alternate;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes jiggle {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-3px); }
+        }
+
+        /* ========== NAVIGATION (Copied from index) ========== */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: var(--bg-dark);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s;
+            position: relative;
+            padding-bottom: 8px;
+        }
+        .nav-links a:hover { color: var(--text-primary); }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-cta {
+            padding: 0.75rem 1.5rem;
+            background: var(--accent-primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bolder;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .nav-cta a {
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+        }
+        .nav-cta:hover {
+            background: var(--accent-glow);
+            color: var(--bg-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(249, 115, 22, 0.4);
+        }
+        
+        /* ========== STICKY BOTTOM NAVBAR (Copied from index) ========== */
+        .sticky-bottom-nav {
+            display: none; 
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1rem;
+            border-top: 1px solid var(--border-subtle);
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1001;
+        }
+        .bottom-nav-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            transition: color 0.3s;
+        }
+        .bottom-nav-link i { font-size: 1.75rem; } 
+        .bottom-nav-link:hover { color: var(--text-primary); }
+
+        /* ========== NEW: PRODUCT PAGE LAYOUT ========== */
+        .page-wrapper {
+            /* Start content below fixed navbar */
+            padding-top: 120px; /* INCREASED PADDING */
+            max-width: 1600px;
+            margin: 0 auto;
+            padding-left: 2rem;
+            padding-right: 2rem;
+        }
+
+        /* --- This container holds the filter button and grid --- */
+        .product-page-container {
+            position: relative;
+        }
+        
+        /* ========== NEW: CATEGORY BAR ========== */
+        .category-bar {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1.5rem;
+            margin-top: 1.5rem; /* ADDED MARGIN */
+            border-bottom: 1px solid var(--border-subtle);
+            /* Hide scrollbar */
+            scrollbar-width: none; /* Firefox */
+        }
+        .category-bar::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        
+        .category-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 50px; /* Pill shape */
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap; /* Prevent line breaks */
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .category-btn i {
+            font-size: 1.1rem;
+        }
+        .category-btn.active,
+        .category-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        /* ========== NEW: FILTER TOGGLE BUTTON ========== */
+        .filter-toggle-btn {
+            display: inline-flex; /* Changed from flex */
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 2rem; /* Give it space from category bar */
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        .filter-toggle-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+        .filter-toggle-btn i {
+            font-size: 1.2rem;
+        }
+
+        /* ========== NEW: FILTER OVERLAY ========== */
+        .filter-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .filter-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ========== NEW: FILTER SLIDE-IN PANE ========== */
+        .filter-sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px; /* Start hidden off-screen */
+            width: 320px;
+            height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-subtle);
+            z-index: 1002;
+            transition: left 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-sidebar.open {
+            left: 0; /* Slide in */
+        }
+        
+        .filter-sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .filter-sidebar-header h3 {
+            font-size: 1.5rem;
+        }
+        .filter-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .filter-close-btn:hover {
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        .filter-sidebar-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex-grow: 1;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-primary) var(--bg-card);
+        }
+        .filter-sidebar-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .filter-sidebar-content::-webkit-scrollbar-thumb {
+            background-color: var(--accent-primary);
+            border-radius: 3px;
+        }
+
+        .filter-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .filter-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .filter-section h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: var(--text-primary);
+        }
+        
+        /* Price Slider */
+        .price-slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #price-slider {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--accent-primary);
+        }
+        .price-value-display {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: center;
+        }
+
+        .filter-options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .filter-option input {
+            accent-color: var(--accent-primary);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        .filter-option label {
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .filter-option:hover label {
+            color: var(--text-primary);
+        }
+        .filter-option .stars {
+            color: #f0c040;
+        }
+
+        /* ========== NEW: PRODUCT GRID ========== */
+        .product-grid-container {
+            /* This container will hold the title and the grid */
+        }
+
+        .product-grid-header {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            margin-top: 1rem; /* Space from filter button */
+        }
+
+        .product-grid {
+            display: grid;
+            /* Responsive grid: fits as many 280px cards as possible */
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* ========== NEW: PRODUCT CARD ========== */
+        .product-card-large {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-card-large:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 15px 30px rgba(249, 115, 22, 0.15);
+        }
+
+        .product-image-wrapper {
+            position: relative;
+        }
+        .product-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background-color: #333;
+        }
+
+        .discount-label {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: var(--accent-primary);
+            color: white;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 6px;
+        }
+        
+        .bank-offer-label {
+            position: absolute;
+            bottom: 1rem;
+            left: 0;
+            background: var(--accent-cyan);
+            color: var(--bg-dark);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .product-card-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-description-small {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            height: 4.5em; /* 3 lines of text */
+            overflow: hidden;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.95rem;
+            color: #f0c040; /* Star color */
+        }
+        .product-rating span {
+            color: var(--text-secondary);
+            margin-left: 5px;
+            font-size: 0.9rem;
+        }
+
+        .product-price-large {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .price-new-large {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .price-old-large {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--accent-primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+        
+        .add-to-cart-btn:hover {
+            background: var(--accent-glow);
+            color: var(--bg-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(249, 115, 22, 0.3);
+        }
+
+
+        /* ========== FOOTER (Copied from index) ========== */
+        footer {
+            padding: 4rem 2rem 2rem;
+            border-top: 1px solid var(--border-subtle);
+            text-align: center;
+            margin-top: 6rem;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+            text-align: left;
+        }
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        .footer-section ul { list-style: none; }
+        .footer-section ul li { margin: 0.75rem 0; }
+        .footer-section a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer-section a:hover { color: var(--text-primary); }
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ========== AI FAB (Copied from index) ========== */
+        .ai-assistant-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--accent-primary);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(249, 115, 22, 0.4);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        .ai-assistant-fab:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: var(--accent-glow);
+            color: var(--bg-dark);
+            box-shadow: 0 15px 40px rgba(251, 146, 60, 0.6);
+        }
+        .ai-tooltip {
+            position: absolute;
+            bottom: 50%;
+            right: 115%; 
+            transform: translateY(50%);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-subtle);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(50%) translateX(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        .ai-assistant-fab:hover .ai-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(50%) translateX(0);
+        }
+
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .page-wrapper {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            nav {
+                padding: 1.5rem 2rem;
+            }
+            nav .nav-links { display: none; }
+            .sticky-bottom-nav { display: flex; }
+            
+            .ai-assistant-fab {
+                bottom: 100px;
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            .ai-tooltip { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .product-grid {
+                /* On small screens, show 1 column */
+                grid-template-columns: 1fr;
+            }
+            .product-grid-header {
+                font-size: 1.75rem;
+            }
+            .filter-toggle-btn {
+                width: 100%; /* Make filter button full-width */
+            }
+            .filter-sidebar {
+                width: 300px; /* Adjust slide-in width for mobile */
+                left: -300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+             .filter-sidebar {
+                width: 100%; /* Make sidebar full width */
+                left: -100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- PRELOADER -->
+    <div class="preloader">
+        <div class="loader-container">
+            <i class="ph ph-truck"></i>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="logo">NexBuy</div>
+        <ul class="nav-links">
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="Product.html">Products</a></li>
+            <li><a href="index.html#pricing">Pricing</a></li>
+            <li><a href="testimonial.html">Reviews</a></li>
+            <li><a href="Contact.html">Contact</a></li>
+            <li><a href="aboutUs.html">About Us</a></li>
+        </ul>
+        <button onclick="window.location.href='sign_In.html';" class="nav-cta">
+            Sign In
+        </button>
+    </nav>
+    
+    <!-- STICKY BOTTOM NAV (for mobile) -->
+    <div class="sticky-bottom-nav">
+        <a href="index.html" class="bottom-nav-link">
+            <i class="ph ph-sparkle"></i>
+            <span>Home</span>
+        </a>
+        <a href="Product.html" class="bottom-nav-link">
+            <i class="ph ph-shopping-bag-open"></i>
+            <span>Products</span>
+        </a>
+        <a href="index.html#pricing" class="bottom-nav-link">
+            <i class="ph ph-tag"></i>
+            <span>Pricing</span>
+        </a>
+        <a href="testimonial.html" class="bottom-nav-link">
+            <i class="ph ph-star"></i>
+            <span>Reviews</span>
+        </a>
+        <a href="Contact.html" class="bottom-nav-link">
+            <i class="ph ph-info"></i>
+            <span>Contact</span>
+        </a>
+        <a href="aboutUs.html" class="bottom-nav-link">
+            <i class="ph ph-info"></i>
+            <span>About Us</span>
+        </a>
+    </div>
+
+    <!-- NEW: FILTER SLIDE-IN PANE -->
+    <div class="filter-overlay"></div>
+    <aside class="filter-sidebar">
+        <div class="filter-sidebar-header">
+            <h3>Filters</h3>
+            <button class="filter-close-btn" aria-label="Close filters">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+        <div class="filter-sidebar-content">
+            <!-- Price Filter -->
+            <div class="filter-section">
+                <h4>Price</h4>
+                <div class="price-slider-container">
+                    <input type="range" id="price-slider" min="0" max="2000" value="1000" class="slider">
+                    <div class="price-value-display">
+                        Max Price: <span id="price-value">$1000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brand Filter -->
+            <div class="filter-section">
+                <h4>Brand</h4>
+                <ul class="filter-options-list">
+                    <li class="filter-option">
+                        <input type="checkbox" id="brand-apple" name="brand-apple" checked>
+                        <label for="brand-apple">Apple</label>
+                    </li>
+                    <li class="filter-option">
+                        <input type="checkbox" id="brand-samsung" name="brand-samsung">
+                        <label for="brand-samsung">Samsung</label>
+                    </li>
+                    <li class="filter-option">
+                        <input type="checkbox" id="brand-sony" name="brand-sony" checked>
+                        <label for="brand-sony">Sony</label>
+                    </li>
+                    <li class="filter-option">
+                        <input type="checkbox" id="brand-google" name="brand-google">
+                        <label for="brand-google">Google</label>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Rating Filter -->
+            <div class="filter-section">
+                <h4>Rating</h4>
+                <ul class="filter-options-list">
+                    <li class="filter-option">
+                        <input type="radio" id="rating-4" name="rating" value="4" checked>
+                        <label for="rating-4">
+                            <span class="stars">
+                                <i class="ph-fill ph-star"></i>
+                                <i class="ph-fill ph-star"></i>
+                                <i class="ph-fill ph-star"></i>
+                                <i class="ph-fill ph-star"></i>
+                                <i class="ph ph-star"></i>
+                            </span>
+                            & Up
+                        </label>
+                    </li>
+                        <li class="filter-option">
+                        <input type="radio" id="rating-3" name="rating" value="3">
+                        <label for="rating-3">
+                            <span class="stars">
+                                <i class="ph-fill ph-star"></i>
+                                <i class="ph-fill ph-star"></i>
+                                <i class="ph-fill ph-star"></i>
+                                <i class="ph ph-star"></i>
+                                <i class="ph ph-star"></i>
+                            </span>
+                            & Up
+                        </label>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Sort By Filter -->
+            <div class="filter-section">
+                <h4>Sort By</h4>
+                <ul class="filter-options-list">
+                    <li class="filter-option">
+                        <input type="radio" id="sort-popular" name="sort" value="popular" checked>
+                        <label for="sort-popular">Most Popular</label>
+                    </li>
+                        <li class="filter-option">
+                        <input type="radio" id="sort-rated" name="sort" value="rated">
+                        <label for="sort-rated">Highly Rated</label>
+                    </li>
+                        <li class="filter-option">
+                        <input type="radio" id="sort-low-high" name="sort" value="low-high">
+                        <label for="sort-low-high">Price: Low to High</label>
+                    </li>
+                    <li class="filter-option">
+                        <input type="radio" id="sort-high-low" name="sort" value="high-low">
+                        <label for="sort-high-low">Price: High to Low</label>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN PAGE CONTENT -->
+    <main class="page-wrapper">
+
+        <!-- CATEGORY BAR -->
+        <div class="category-bar">
+            <button class="category-btn active">
+                <i class="ph ph-lightning"></i>
+                <span>Electronics</span>
+            </button>
+            <button class="category-btn">
+                <i class="ph ph-t-shirt"></i>
+                <span>Fashion</span>
+            </button>
+            <button class="category-btn">
+                <i class="ph ph-baby"></i>
+                <span>Kids Section</span>
+            </button>
+            <button class="category-btn">
+                <i class="ph ph-couch"></i>
+                <span>Home Appliances</span>
+            </button>
+            <button class="category-btn">
+                <i class="ph ph-knife"></i>
+                <span>Kitchen</span>
+            </button>
+            <button class="category-btn">
+                <i class="ph ph-carrot"></i>
+                <span>Groceries</span>
+            </button>
+             <button class="category-btn">
+                <i class="ph ph-first-aid-kit"></i>
+                <span>Health</span>
+            </button>
+            <button class="category-btn">
+                <i class="ph ph-game-controller"></i>
+                <span>Gaming</span>
+            </button>
+        </div>
+        
+        <div class="product-page-container">
+            <!-- NEW: FILTER TOGGLE BUTTON -->
+            <button class="filter-toggle-btn">
+                <i class="ph ph-sliders"></i>
+                <span>Filters</span>
+            </button>
+
+            <!-- PRODUCT GRID -->
+            <section class="product-grid-container">
+                <h2 class="product-grid-header">Electronics</h2>
+                
+                <div class="product-grid">
+
+                    <!-- Product Card 1 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://storage.googleapis.com/gweb-uniblog-publish-prod/images/P9P9PThumbnail_16x9_Opt2_1.width-700.format-webp.webp" alt="Smartphone" class="product-image">
+                            <span class="discount-label">-20%</span>
+                            <span class="bank-offer-label">10% Bank Offer</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">Pixel 9 Pro</h3>
+                            <p class="product-description-small">The latest AI-powered smartphone from Google, featuring the new Tensor G4 chip and pro-level cameras.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star-half"></i>
+                                <span>(4.7)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$799</span>
+                                <span class="price-old-large">$999</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Card 2 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://cdn.mos.cms.futurecdn.net/v2/t:0,l:773,cw:1988,ch:1988,q:80,w:1988/2tb2KWDC5dLHBVm7Tuy8Do.png" alt="Headphones" class="product-image">
+                            <span class="discount-label">-10%</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">Apple Airpods Pro 3</h3>
+                            <p class="product-description-small">Next-generation spatial audio and adaptive noise cancellation. A truly immersive sound experience.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                                <span>(4.9)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$179</span>
+                                <span class="price-old-large">$199</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 3 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXnMe2Xyvx8i_PFsDXRTxiKcupV9X7XFHFVA&s" alt="Laptop" class="product-image">
+                            <span class="discount-label">-15%</span>
+                            <span class="bank-offer-label">15% Bank Offer</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">Asus Rog Strix G16</h3>
+                            <p class="product-description-small">Dominate the game with this 16-inch powerhouse, featuring an RTX 4070 and Intel Core i9 processor.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph ph-star"></i>
+                                <span>(4.2)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$1199</span>
+                                <span class="price-old-large">$1499</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 4 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://m.media-amazon.com/images/I/51yyQiEVvNL._AC_UF1000,1000_QL80_.jpg" alt="Action Camera" class="product-image">
+                            <span class="discount-label">-5%</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">4K Action Camera Pro</h3>
+                            <p class="product-description-small">Capture every adventure in stunning 4K. Waterproof up to 30m with incredible stabilization.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star-half"></i>
+                                <span>(4.6)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$279</span>
+                                <span class="price-old-large">$299</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 5 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTodLFqR1i14ViT7690pnIlqxbwNSmLbTkvTQ&s" alt="Espresso Machine" class="product-image">
+                            <span class="discount-label">-12%</span>
+                            <span class="bank-offer-label">5% Bank Offer</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">Smart Espresso Machine</h3>
+                            <p class="product-description-small">Barista-quality coffee at home. App-controlled with 20-bar pressure for the perfect brew.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                                <span>(5.0)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$349</span>
+                                <span class="price-old-large">$399</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 6 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://www.xboom.in/wp-content/uploads/2023/09/3-15-3.jpg" alt="Drone" class="product-image">
+                            <span class="discount-label">-8%</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">X-Pro Camera Drone</h3>
+                            <p class="product-description-small">4K HDR video, 30-minute flight time, and advanced obstacle avoidance. Your eye in the sky.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph ph-star"></i>
+                                <span>(4.3)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$459</span>
+                                <span class="price-old-large">$500</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- --- ADDED MORE PRODUCTS --- -->
+
+                    <!-- Product Card 7 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://www.lifewire.com/thmb/DxDSB8RU6R7ZzxR2yNUF_hft-Hs=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/samsung-galaxy-watch-7-ultra-eccbcbe5aaf94a8eae58611c4f57eeda.jpg" alt="Smartwatch" class="product-image">
+                            <span class="discount-label">-10%</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">Galaxy Watch 7 Pro</h3>
+                            <p class="product-description-small">Track your health and fitness with advanced sensors and a rugged titanium build. 3-day battery life.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star-half"></i>
+                                <span>(4.8)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$399</span>
+                                <span class="price-old-large">$449</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 8 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://i.ytimg.com/vi/9v7Gd4hablQ/maxresdefault.jpg" alt="Gaming Console" class="product-image">
+                            <span class="discount-label">-5%</span>
+                            <span class="bank-offer-label">5% Bank Offer</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">PlayStation 5 Slim</h3>
+                            <p class="product-description-small">The new slim design with a detachable disc drive. Experience lightning-fast loading and 4K gaming.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                                <span>(4.9)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$475</span>
+                                <span class="price-old-large">$499</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 9 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://cdn.mos.cms.futurecdn.net/v2/t:0,l:336,cw:1609,ch:1207,q:80,w:1609/7AATNUqfgoGMLZ6Gs6ew73.jpg" alt="VR Headset" class="product-image">
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">Meta Quest 4</h3>
+                            <p class="product-description-small">The new standard in mixed reality. Full-color passthrough and higher resolution displays.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star-half"></i>
+                                <span>(4.7)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$499</span>
+                                <span class="price-old-large"></span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 10 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://www.wonderchef.com/cdn/shop/files/Image-1_f1f90c1c-06f1-413d-8ff6-1da7de0fff8c.jpg?v=1757414567&width=600" alt="Air Fryer" class="product-image">
+                            <span class="discount-label">-25%</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">Air Fryer Pro XL</h3>
+                            <p class="product-description-small">8-quart capacity with 12-in-1 functions. Cook healthier meals for the whole family.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                                <span>(4.8)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$120</span>
+                                <span class="price-old-large">$160</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 11 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://5.imimg.com/data5/SELLER/Default/2022/10/AL/CE/NG/33628685/vacum-cleaner.jpg" alt="Robot Vacuum" class="product-image">
+                            <span class="discount-label">-20%</span>
+                            <span class="bank-offer-label">10% Bank Offer</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">RoboVac S1</h3>
+                            <p class="product-description-small">Smart Lidar navigation and 4000Pa suction power. Self-emptying station included.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star-half"></i>
+                                <span>(4.6)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$399</span>
+                                <span class="price-old-large">$499</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Card 12 -->
+                    <div class="product-card-large">
+                        <div class="product-image-wrapper">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzQacn-NIvRDQHMw1zyjdIQEHguHa6bEoNvg&s" alt="Gaming Chair" class="product-image">
+                            <span class="discount-label">-10%</span>
+                        </div>
+                        <div class="product-card-content">
+                            <h3 class="product-title">Ergo-Gaming Chair</h3>
+                            <p class="product-description-small">Premium ergonomic chair with 4D armrests and memory foam support for long gaming sessions.</p>
+                            <div class="product-rating">
+                                <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph ph-star"></i>
+                                <span>(4.4)</span>
+                            </div>
+                            <div class="product-price-large">
+                                <span class="price-new-large">$269</span>
+                                <span class="price-old-large">$299</span>
+                            </div>
+                            <button class="add-to-cart-btn">
+                                <i class="ph ph-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Shop</h4>
+                <ul>
+                    <li><a href="#">New Arrivals</a></li>
+                    <li><a href="#">Deals</a></li>
+                    <li><a href="#">Electronics</a></li>
+                    <li><a href="#">Fashion</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Track Order</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Terms</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Licenses</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 NexBuy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- AI ASSISTANT FAB -->
+    <button class="ai-assistant-fab" aria-label="Open AI Assistant">
+        <i class="ph ph-sparkle"></i>
+        <span class="ai-tooltip">How can I help you?</span>
+    </button>
+
+
+    <script>
+        // ========== PRELOADER ==========
+        window.addEventListener('load', () => {
+            const preloader = document.querySelector('.preloader');
+            gsap.to(preloader, {
+                opacity: 0,
+                duration: 0.8,
+                delay: 1.2,
+                onComplete: () => {
+                    preloader.style.display = 'none';
+                }
+            });
+        });
+
+        // ========== SMOOTH SCROLL (for anchor links if any) ==========
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // ========== NEW: SLIDE-IN FILTER PANE LOGIC ==========
+        const filterToggleBtn = document.querySelector('.filter-toggle-btn');
+        const filterSidebar = document.querySelector('.filter-sidebar');
+        const filterOverlay = document.querySelector('.filter-overlay');
+        const filterCloseBtn = document.querySelector('.filter-close-btn');
+
+        const openFilters = () => {
+            filterSidebar.classList.add('open');
+            filterOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        };
+
+        const closeFilters = () => {
+            filterSidebar.classList.remove('open');
+            filterOverlay.classList.remove('open');
+            document.body.style.overflow = ''; // Restore scrolling
+        };
+
+        if (filterToggleBtn && filterSidebar && filterOverlay && filterCloseBtn) {
+            filterToggleBtn.addEventListener('click', openFilters);
+            filterOverlay.addEventListener('click', closeFilters);
+            filterCloseBtn.addEventListener('click', closeFilters);
+        }
+        
+        // ========== NEW: PRICE SLIDER VALUE DISPLAY (inside pane) ==========
+        const priceSlider = document.getElementById('price-slider');
+        const priceValue = document.getElementById('price-value');
+
+        if (priceSlider && priceValue) {
+            priceSlider.addEventListener('input', (e) => {
+                priceValue.textContent = `$${e.target.value}`;
+            });
+        }
+        
+        // ========== NEW: CATEGORY BUTTON ACTIVE STATE ==========
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const gridHeader = document.querySelector('.product-grid-header');
+        
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                categoryButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to the clicked button
+                button.classList.add('active');
+                
+                // Update the grid header title (in a real app, this would also fetch new products)
+                const categoryName = button.querySelector('span').textContent;
+                if (gridHeader) {
+                    gridHeader.textContent = categoryName;
+                }
+            });
+        });
+
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
+
